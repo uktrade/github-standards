@@ -48,19 +48,23 @@ jobs:
       - name: Create docker tags
         id: create-docker-tags
         shell: bash
+        env:
+          IMAGE_TAGS: ${{ inputs.image_tags }}
+          ECR_REPOSITORY: ${{ inputs.ecr_repo }}
+          ECR_REGISTRY: ${{ steps.login-ecr.outputs.registry }}
         run: |
           IFS=,
           TAG_COMMAND=""
-          read -ra tags <<<${{ inputs.image_tags }}
+          read -ra tags <<< "$IMAGE_TAGS"
           for tag in "${tags[@]}"
           do
-              TAG_COMMAND="$TAG_COMMAND ${{ steps.login-ecr.outputs.registry }}/${{ inputs.ecr_repo }}:$tag"
+              TAG_COMMAND="$TAG_COMMAND $ECR_REGISTRY/$ECR_REPOSITORY:$tag"
           done
           echo "tags=$TAG_COMMAND" >> $GITHUB_OUTPUT
 
       - name: Set up Docker Buildx
         id: setup
-        uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f
+        uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069
         with:
           platforms: linux/amd64,linux/arm64
 
