@@ -1,9 +1,6 @@
 ---
 name: CODEOWNERS Checks
 on:
-  push:
-    branches-ignore: [main]
-    paths: [.github/workflows/org.codeowners-ci.yml]
   pull_request:
     types: [opened, edited, reopened, synchronize]
     branches: [main, master, dev]
