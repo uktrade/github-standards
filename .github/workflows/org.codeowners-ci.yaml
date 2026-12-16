@@ -75,7 +75,7 @@ jobs:
 
           if [ "$VALIDATION_RESULT" = "failure" ]; then
             echo "Your CODEOWNERS file is invalid.  Please update and include in this PR.
-          Further information can be found in the Validate default CODEOWNERS file step of the CODEOWNERS Checks action."
+            Further information can be found in the Validate default CODEOWNERS file step of the CODEOWNERS Checks action."
             if [ -z "$COMMENT_ID" ]; then
               gh pr comment "$PR_NUMBER" --body "$MARKER
           Your CODEOWNERS file is invalid.  Please update and include in this PR.
