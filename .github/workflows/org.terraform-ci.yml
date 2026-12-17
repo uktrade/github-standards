@@ -32,7 +32,7 @@ jobs:
       TF_IN_AUTOMATION: "true"
     steps:
       - name: Checkout
-        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Determine Terraform Version
         id: tf-version
         shell: bash
@@ -63,7 +63,7 @@ jobs:
           echo "Terraform version resolved to fallback: $VERSION"
       - name: Setup Terraform
         id: setup-tf
-        uses: hashicorp/setup-terraform@5e8dbf3c6d9deaf4193ca7a8fb23f2ac83bb6c85 # v4.0.0
+        uses: hashicorp/setup-terraform@dfe3c3f87815947d99a8997f908cb6525fc44e9e # v4.0.1
         with:
           terraform_version: ${{ steps.tf-version.outputs.version }}
           terraform_wrapper: false
@@ -85,7 +85,7 @@ jobs:
           [ -n "${APP_PRIVATE_KEY:-}" ] || { echo "Missing secret APP_PRIVATE_KEY"; exit 1; }
       - name: Get GitHub App token for modules
         id: app-token
-        uses: actions/create-github-app-token@1b10c78c7865c340bc4f6099eb2f838309f1e8c3 # v3.1.1
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
         with:
           owner: uktrade
           client-id: ${{ secrets.TERRAFORM_MODULE_ACCESS_APP_ID }}
@@ -114,7 +114,7 @@ jobs:
           mkdir -p "${{ github.workspace }}/.terraform.d/plugin-cache"
           echo "TF_PLUGIN_CACHE_DIR=${{ github.workspace }}/.terraform.d/plugin-cache" >> "$GITHUB_ENV"
       - name: Cache Terraform provider plugins
-        uses: actions/cache@27d5ce7f107fe9357f9df03efb73ab90386fccae # v5.0.5
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ${{ github.workspace }}/.terraform.d/plugin-cache
           key:
@@ -234,7 +234,7 @@ jobs:
       # ---- TFLint (ALWAYS run)-
       - name: Setup TFLint
         if: ${{ always() }}
-        uses: terraform-linters/setup-tflint@b480b8fcdaa6f2c577f8e4fa799e89e756bb7c93 # v6.2.2
+        uses: terraform-linters/setup-tflint@6ffdbaa3be476b3431f7275c26966ef32ff60337 # v6.3.2
       - name: TFLint (all discovered roots)
         if: ${{ always() }}
         shell: bash

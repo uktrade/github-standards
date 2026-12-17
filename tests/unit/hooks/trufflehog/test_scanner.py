@@ -1,3 +1,4 @@
+import re
 from pathlib import Path
 from unittest.mock import MagicMock, patch
 from src.hooks.config import (
@@ -6,6 +7,7 @@ from src.hooks.config import (
     TRUFFLEHOG_INFO_LOG_LEVEL,
     TRUFFLEHOG_VERBOSE_LOG_LEVEL,
 )
+from src.hooks.presidio.path_filter import PathFilter
 from src.hooks.trufflehog.scanner import TrufflehogScanner
 
 
@@ -120,3 +122,26 @@ class TestTrufflehogScanner:
     def test_wake_proxy_for_shutdown_ignores_errors(self):
         with patch("src.hooks.trufflehog.scanner.socket.create_connection", side_effect=OSError):
             TrufflehogScanner()._wake_proxy_for_shutdown(MagicMock())
+
+    async def test_get_args_excludes_explicit_files_matching_security_exclusions(self):
+        paths = [
+            ".github/workflows/org.common-ci.yml",
+            "some-other-file.yml",
+        ]
+        exclusions = [
+            re.compile(r"\.github/workflows/org\.common-ci\.yml"),
+        ]
+        with (
+            patch.object(Path, "exists", return_value=True),
+            patch.object(
+                PathFilter,
+                "_get_exclusions",
+                return_value=exclusions,
+            ),
+        ):
+            args = await TrufflehogScanner()._get_args(
+                paths=paths,
+                github_action=False,
+            )
+        assert ".github/workflows/org.common-ci.yml" not in args
+        assert "some-other-file.yml" in args

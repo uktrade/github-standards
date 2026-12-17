@@ -1,0 +1,89 @@
+---
+name: CODEOWNERS Checks
+on:
+  pull_request:
+    types: [opened, edited, reopened, synchronize]
+    branches: [main, master, dev]
+permissions:
+  contents: read
+  issues: write
+  pull-requests: write
+jobs:
+  codeowners-checks:
+    name: codeowners-checks
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@8e8c483db84b4bee98b60c0593521ed34d9990e8  ## v6.0.1
+        with:
+          submodules: false
+          fetch-depth: 0
+      - name: Check for CODEOWNERS
+        id: check
+        continue-on-error: true
+        run: |-
+          if ! grep -Eq '^[[:space:]]*[^[:space:]#]' CODEOWNERS 2>/dev/null &&
+             ! grep -Eq '^[[:space:]]*[^[:space:]#]' .github/CODEOWNERS 2>/dev/null &&
+             ! grep -Eq '^[[:space:]]*[^[:space:]#]' docs/CODEOWNERS 2>/dev/null; then
+            echo "Missing valid default CODEOWNERS. Add a valid CODEOWNERS."
+            exit 1
+          fi
+      - name: Missing CODEOWNERS comments
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          REPO: ${{ github.repository }}
+          CHECK_RESULT: ${{ steps.check.outcome }}
+          MARKER: "<!-- codeowners-check -->"
+        run: |
+          COMMENT_ID=$(gh api "repos/$REPO/issues/$PR_NUMBER/comments" --paginate \
+            --jq ".[] | select(.body | contains(\"$MARKER\")) | .id" \
+            | head -n 1)
+
+          if [ "$CHECK_RESULT" = "failure" ]; then
+            echo "Missing valid default CODEOWNERS. Add a valid CODEOWNERS."
+            if [ -z "$COMMENT_ID" ]; then
+              gh pr comment "$PR_NUMBER" --body "$MARKER
+          Missing valid default CODEOWNERS. Add a valid CODEOWNERS to this PR."
+            fi
+            exit 1
+          else
+            if [ -n "$COMMENT_ID" ]; then
+              gh api -X DELETE "repos/$REPO/issues/comments/$COMMENT_ID"
+            fi
+          fi
+      - uses: mszostok/codeowners-validator@7f3f5e28c6d7b8dfae5731e54ce2272ca384592f  ## v0.7.4
+        name: Validate default CODEOWNERS file
+        id: validate
+        continue-on-error: true
+        with:
+          checks: "files,owners,duppatterns,syntax"
+          github_app_id: ${{ secrets.CODEOWNERS_APP_ID }}
+          github_app_installation_id: ${{ secrets.CODEOWNERS_APP_INSTALLATION_ID }}
+          github_app_private_key: ${{ secrets.CODEOWNERS_APP_PRIVATE_KEY }}
+      - name: Validation of CODEOWNERS comments
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          REPO: ${{ github.repository }}
+          VALIDATION_RESULT: ${{ steps.validate.outcome }}
+          MARKER: "<!-- codeowners-validation -->"
+        run: |-
+          COMMENT_ID=$(gh api "repos/$REPO/issues/$PR_NUMBER/comments" --paginate \
+            --jq ".[] | select(.body | contains(\"$MARKER\")) | .id" \
+            | head -n 1)
+
+          if [ "$VALIDATION_RESULT" = "failure" ]; then
+            echo "Your CODEOWNERS file is invalid.  Please update and include in this PR.
+            Further information can be found in the Validate default CODEOWNERS file step of the CODEOWNERS Checks action."
+            if [ -z "$COMMENT_ID" ]; then
+              gh pr comment "$PR_NUMBER" --body "$MARKER
+          Your CODEOWNERS file is invalid.  Please update and include in this PR.
+          Further information can be found in the Validate default CODEOWNERS file step of the CODEOWNERS Checks action."
+            fi
+            exit 1
+          else
+            if [ -n "$COMMENT_ID" ]; then
+              gh api -X DELETE "repos/$REPO/issues/comments/$COMMENT_ID"
+            fi
+          fi

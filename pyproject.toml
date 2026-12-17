@@ -46,13 +46,13 @@ namespaces = false
 
 [tool.uv]
 package = true
-required-version = "==0.12.15"
+required-version = "==0.13.7"
 
 [tool.ruff]
 line-length = 125
 indent-width = 4
 target-version = "py312"
-extend-select = ["T201"]
+lint.extend-select = ["T201"]
 
 [tool.coverage.run]
 omit = ['tests/*']
