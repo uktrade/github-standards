@@ -9,12 +9,14 @@ on:
   pull_request:
     types: [opened, edited, reopened, synchronize]
     branches: [main, master, dev]
+  merge_group: 
+    types: [checks_requested]
 
 jobs:
   pre-commit-check:
     if: ${{ github.actor != 'dependabot[bot]' }}
     env:
-      SIGNED_OFF_MESSAGE: "Signed-off-by: DBT pre-commit check"
+      SIGNED_OFF_MESSAGE: "Signed-off-by: BIST pre-commit check"
       # Commits made in the GitHub web UI cannot run the pre-commit hook. Commits by this committer whose
       # message starts with one of these lines are allowed to skip the check. $BASE_REF is the PR's target branch
       WEB_UI_COMMITTER_EMAIL: "noreply@github.com"
@@ -30,7 +32,7 @@ jobs:
       pull-requests: write
     steps:
       - name: Checkout current repo
-        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           ref: ${{ github.event.pull_request.head.sha }}
           fetch-depth: 0
@@ -126,7 +128,7 @@ jobs:
       contents: read
 
     steps:
-      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           fetch-depth: 0
 
