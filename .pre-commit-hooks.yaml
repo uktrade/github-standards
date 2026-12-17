@@ -16,7 +16,6 @@
 -   id: validate-security-scan
     name: Validate the security scan hook
     description: Validate the hook that runs the security scans has run, and add a signed-off git trailer if security scans have passed
-    language: docker_image
-    entry: --pull always ghcr.io/uktrade/github-standards:latest validate_scan
+    language: script
+    entry: src/hooks/validate_security_scan.sh
     stages: [commit-msg]
-
