@@ -26,7 +26,7 @@ jobs:
 
     steps:
       - name: Configure AWS Credentials
-        uses: aws-actions/configure-aws-credentials@8d5ef864865e3413d35dfb24a39631c6d584c1b3
+        uses: aws-actions/configure-aws-credentials@d862ab49705287480520a58d4b84bba8051c1a21
         with:
           role-to-assume: ${{ secrets.oidc_iam_role }}
           aws-region: eu-west-2
